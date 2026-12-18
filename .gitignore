@@ -1,0 +1,43 @@
+# Python
+__pycache__/
+*.py[cod]
+
+# Virtual environments
+venv/
+.venv/
+env/
+
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# Model files
+*.pt
+*.pth
+*.onnx
+*.engine
+*.weights
+
+# Logs
+*.log
+*.tlog
+*.tlog.raw
+
+# Generated media
+*.mp4
+*.avi
+*.mkv
+
+# Temporary files
+*.tmp
+*.bak
+*.swp
+
+# IDE
+.vscode/
+.idea/
+
+# Build files
+build/
+dist/
