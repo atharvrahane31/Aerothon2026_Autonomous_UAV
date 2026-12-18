@@ -381,15 +381,15 @@ Photographs from hardware testing, development, and the final competition can be
 
 ### Hardware Development and Testing
 
-![SHYENA hardware testing](assets/hardware/WhatsApp_Image_2026-12-18_at_12.22.12_PM.jpeg)
+![SHYENA hardware testing](assets/hardware/f.jpeg)
 
 ### Simulation and Development
 
-![SHYENA simulation](assets/simulation/Screenshot_from_2026-12-18_12-15-25.png)
+![SHYENA simulation](assets/simulation/ss.png)
 
 ### Final Competition
 
-![SHYENA at SAE AeroTHON 2026](assets/competition/Screencast_from_12-18-2026_12:17:14_PM.webm)
+![SHYENA at SAE AeroTHON 2026](assets/competition/comp.webm)
 
 
 
