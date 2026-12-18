@@ -1,99 +1,279 @@
-# SHYENA — Autonomous UAV Mission System
+# SHYENA – Autonomous UAV for Precision Payload Delivery
 
-### SAE India AeroTHON 2026 | Team Aviate | Micro Category
+### SAE India AeroTHON 2026 | Team Aviate | Micro Category (<2 kg)
 
-An autonomous Unmanned Aerial Vehicle (UAV) mission system developed for SAE India AeroTHON 2026. The project integrates computer vision, LiDAR-based navigation, dynamic path planning, and MAVLink communication to perform structured autonomous operations.
+SHYENA is an autonomous Unmanned Aerial Vehicle (UAV) developed for SAE India AeroTHON 2026. The project focuses on autonomous navigation, computer vision, dynamic path planning, obstacle avoidance, and precision payload delivery.
 
-The system is designed around an ArduPilot-based UAV architecture, combining onboard sensing, vision-based target detection, geofence-aware navigation, and autonomous mission execution.
+The UAV was designed for both manual and autonomous flight operations. Its autonomous mission architecture follows an **offboard computing approach**, where a laptop processes visual and navigation data, plans the mission, and communicates with the flight controller through MAVLink.
 
----
+The team successfully developed and tested the complete hardware and software system, completing the competition mission through autonomous navigation, QR-based target identification, precision payload release, and return to the takeoff point.
 
-## Project Overview
-
-**SHYENA** is an autonomous UAV developed to execute a multi-stage mission involving visual target identification, corridor navigation, area surveying, payload delivery, and return-to-home operations.
-
-The software architecture is divided into independent modules for mission execution, computer vision, LiDAR navigation, and dynamic path planning. These modules communicate through a Python-based autonomy stack integrated with the flight controller using MAVLink.
-
-### Key Capabilities
-
-- **Autonomous Mission Execution:** Sequential execution of mission stages through MAVLink.
-- **Computer Vision:** YOLO-based object detection and QR-code identification.
-- **QR Code Verification:** Spatial Transformer Network (STN)-based QR perspective correction and verification.
-- **Visual Alignment:** Banner detection and yaw correction using image processing.
-- **LiDAR Navigation:** Corridor following, wall-distance monitoring, and obstacle avoidance.
-- **Dynamic Path Planning:** Geofence-aware Boustrophedon survey path generation.
-- **Payload Delivery:** Visual target centering and payload-drop mission stage.
-- **Return-to-Home:** Automated return and landing sequence.
+Beyond the competition, the underlying technology has potential applications in rapid delivery of medical supplies, emergency equipment, and essential payloads to disaster-prone, inaccessible, or infrastructure-limited areas.
 
 ---
 
-## System Architecture
+## Project Highlights
 
-The software follows a modular architecture:
+- Successfully completed the autonomous competition mission.
+- Designed and tested a UAV in the under-2-kg category.
+- Integrated an offboard autonomous mission architecture with ArduPilot.
+- Implemented YOLO-based object detection and QR identification.
+- Developed QR perspective correction and verification using a Spatial Transformer Network (STN).
+- Implemented LiDAR-based corridor navigation and obstacle avoidance.
+- Developed dynamic Boustrophedon path planning for area coverage.
+- Integrated visual alignment for precision QR-based payload delivery.
+- Designed a custom servo-operated pulley mechanism for payload release.
+- Integrated simulation and hardware operation into the final mission software.
+- Validated mission execution through simulation-first testing followed by hardware testing.
 
-| Module | Responsibility |
-|---|---|
-| Flight Controller | UAV stabilization, attitude control, and flight execution |
-| MAVLink Communication | Command and telemetry exchange |
-| Mission Executive | Coordinates and executes the autonomous mission |
-| Vision Module | Object detection, QR verification, and visual alignment |
-| LiDAR Navigator | Corridor navigation and obstacle avoidance |
-| Dynamic Planner | Geofence-aware survey waypoint generation |
-| STN Module | QR perspective correction and geometric transformation |
-| Hardware Test Suite | Individual subsystem testing and verification |
+---
 
-### Software Architecture Flow
+## 1. Competition Mission
+
+The mission was based on an autonomous payload-delivery problem statement. The UAV was required to identify a designated QR code, navigate through a structured environment, avoid restricted regions, deliver its payload at the correct location, and safely return to the takeoff point.
+
+### Mission Sequence
+
+**1. Autonomous Takeoff**
+
+The UAV initiates the takeoff sequence and begins the autonomous mission.
+
+**2. Initial QR Scanning**
+
+The vision system scans and identifies the initial QR code required for mission progression.
+
+**3. Corridor Navigation**
+
+The UAV navigates through the designated corridor using its navigation and sensing systems.
+
+**4. Target Search and Red-Zone Avoidance**
+
+The UAV searches for the matched QR code while detecting and avoiding the restricted red zone.
+
+**5. Precision QR Alignment**
+
+After identifying the correct target, the vision system estimates its position and guides the UAV towards accurate alignment.
+
+**6. Payload Delivery**
+
+Once the UAV is correctly aligned with the matched QR target, the custom servo-operated pulley mechanism releases the payload.
+
+**7. Return Corridor Navigation**
+
+After successful payload delivery, the UAV navigates back through the return corridor, accounting for obstacles along the route.
+
+**8. Return to Takeoff Point**
+
+The UAV completes the return journey and reaches the takeoff point.
+
+### Mission Achievement
+
+**The complete autonomous mission was successfully accomplished during SAE India AeroTHON 2026.**
+
+The UAV successfully identified the matched QR target, achieved the required alignment, released the payload using the custom mechanism, and completed the return journey.
+
+---
+
+## 2. Hardware Architecture
+
+The UAV was developed in the micro-category weight class, with a total weight below 2 kg.
+
+The architecture uses an offboard computing approach, separating flight stabilization and control from computationally intensive autonomy tasks.
+
+### Hardware Components
+
+| Component | Hardware | Function |
+|---|---|---|
+| Flight Controller | Cube Orange+ (Pixhawk) | Flight stabilization, control, and sensor integration |
+| Ground Control / Controller | SIYI MK32 | Manual control, telemetry monitoring, and ground control |
+| Camera | SIYI A8 Mini | Aerial video capture for visual processing |
+| Offboard Computer | Laptop | Image processing, mission planning, navigation, and autonomy |
+| Gimbal Control | SIYI Python SDK | Camera gimbal control and orientation management |
+| Payload Release | Custom servo-operated pulley mechanism | Controlled payload release at the target |
+
+### Offboard Computing Architecture
+
+The laptop acts as the central processing unit for the autonomous mission.
+
+It receives camera and telemetry data, processes visual information, executes navigation and path-planning algorithms, and sends appropriate flight commands to the Cube Orange+ flight controller through MAVLink.
+
+The SIYI MK32 provides manual control and ground control station functionality.
+
+**Architecture Overview**
 
 ```text
-                 Ground Control Station
-                          |
-                     MAVLink
-                          |
-                   Flight Controller
-                          |
-                    UAV Autonomy
-                          |
-                 Mission Executive
-                          |
-          +---------------+---------------+
-          |               |               |
-     Vision Module   LiDAR Navigator   Dynamic Planner
-          |               |               |
-     YOLO / STN       LiDAR Data      Survey Waypoints
-          |               |               |
-          +---------------+---------------+
-                          |
-                 Mission Execution
-                          |
-       Navigation / Survey / Payload / RTL
+                 SIYI MK32
+              Controller / GCS
+                     |
+                     |
+              Cube Orange+
+              Flight Controller
+                     |
+                  MAVLink
+                     |
+              Offboard Laptop
+                     |
+        +------------+-------------+
+        |            |             |
+    Computer      Navigation    Path Planning
+      Vision        Stack          Stack
+        |            |             |
+    SIYI A8 Mini   LiDAR Data   Geofence / Survey
+      Camera                    Waypoints
+        |            |             |
+        +------------+-------------+
+                     |
+              Mission Executive
+                     |
+        +------------+-------------+
+        |                          |
+    Flight Commands          Payload Release
+                                   |
+                            Custom Servo
+                            Pulley Mechanism
 ```
 
 ---
 
-## Autonomous Mission Workflow
+## 3. Software Architecture and Implementation
 
-The mission executive coordinates the following operational stages:
+The autonomy software was developed in Python and organized into independent modules responsible for mission execution, computer vision, navigation, and path planning.
 
-1. **System Initialization:** Establishes MAVLink communication and initializes the autonomy modules.
-2. **Telemetry and Geofence Setup:** Collects UAV telemetry and synchronizes geofence information.
-3. **Autonomous Takeoff:** Initiates the takeoff sequence.
-4. **QR Code Enrollment:** Detects and verifies the initial QR target.
-5. **Entrance Alignment:** Uses visual banner detection to align the UAV with the entrance.
-6. **Corridor Navigation:** Uses LiDAR measurements to maintain corridor navigation and respond to obstacles.
-7. **Area Survey:** Generates and executes forward and reverse Boustrophedon survey paths.
-8. **Target Identification:** Detects and centers the designated QR target.
-9. **Payload Delivery:** Executes the payload-drop mission stage.
-10. **Exit Alignment:** Uses visual detection to align with the exit banner.
-11. **Return Navigation:** Navigates through the return corridor.
-12. **Return and Landing:** Executes the return-to-home and landing sequence.
+The final mission software integrates both simulation and hardware connectivity. The operating mode can be selected through a simulation/hardware configuration switch, allowing the same mission architecture to be tested in simulation before being deployed on the physical UAV.
 
-An emergency `q` command is provided in the mission executive for initiating RTL.
+### 3.1 Autonomous Mission Executive
 
-*Note: The above describes the implemented mission sequence and intended operational workflow. Individual stages require validation in the target simulation or hardware environment.*
+The mission executive is the central controller of the autonomous system.
+
+It coordinates the different software modules and manages the sequence of mission operations.
+
+Major responsibilities include:
+
+- MAVLink communication and telemetry management.
+- Mission initialization and execution.
+- Geofence synchronization and validation.
+- Coordination between vision and navigation modules.
+- Autonomous takeoff and mission progression.
+- QR-based target identification and delivery.
+- Return navigation and landing.
+
+### 3.2 Computer Vision and Image Processing
+
+The vision system processes the live camera feed to identify mission-specific visual targets and provide alignment information.
+
+**YOLO-based Object Detection**
+
+- Detects relevant visual objects and mission markers.
+- Supports target identification during autonomous navigation.
+- Provides visual information to the mission executive.
+
+**QR Code Detection and Verification**
+
+- Identifies QR codes from the camera feed.
+- Uses a custom Spatial Transformer Network (STN) to correct perspective distortion.
+- Improves QR verification under different viewing angles.
+- Supports matching the designated delivery target.
+
+**Visual Alignment**
+
+- Uses image processing to estimate the UAV's alignment relative to visual targets.
+- Implements banner detection and yaw-error estimation.
+- Supports accurate approach and alignment before payload release.
+
+**Restricted-Zone Detection**
+
+- Uses visual information to identify the red restricted zone.
+- Integrates detection results into the mission's navigation and avoidance logic.
+
+### 3.3 OpenCV and FFmpeg Camera Integration
+
+The SIYI A8 Mini camera provides the video feed required for real-time visual processing.
+
+To make the camera stream compatible with the OpenCV processing pipeline, OpenCV was built with **FFmpeg support**.
+
+The camera feed was received through RTSP, allowing OpenCV to access and process the video stream for real-time computer vision operations.
+
+This integration enabled the vision pipeline to use the live camera feed for YOLO inference, QR detection, target identification, and visual alignment.
+
+A threaded video-streaming implementation was also used to manage continuous frame acquisition and processing.
+
+### 3.4 LiDAR-Based Navigation
+
+The LiDAR navigation module is responsible for corridor navigation and obstacle response.
+
+Its major functions include:
+
+- Processing LiDAR measurements across multiple directional sectors.
+- Maintaining corridor positioning using wall-distance information.
+- Detecting obstacles in the UAV's path.
+- Implementing obstacle response and navigation adjustments.
+- Identifying corridor exit conditions using wall-loss detection.
+
+### 3.5 Dynamic Path Planning
+
+A geofence-aware Boustrophedon planner was developed for systematic area coverage.
+
+The planner:
+
+- Converts geographic coordinates into local navigation coordinates.
+- Generates survey waypoints within the defined geofence.
+- Applies an inward safety margin to the geofence boundary.
+- Generates forward and reverse survey paths.
+- Supports structured area coverage.
+
+### 3.6 MAVLink Communication and Gimbal Control
+
+MAVLink is used for communication between the offboard autonomy software and the Cube Orange+ flight controller.
+
+The communication architecture supports telemetry reception and flight-command transmission.
+
+The SIYI Python SDK was integrated for camera gimbal control, allowing the vision system to work with the required camera orientation.
+
+UDP communication parameters were configured according to the selected simulation or hardware testing setup.
 
 ---
 
-## Repository Structure
+## 4. Simulation and Hardware Validation
+
+A simulation-first development approach was followed throughout the project.
+
+Before conducting hardware tests, mission operations and software changes were tested using **ArduPilot Software-In-The-Loop (SITL)**.
+
+This helped validate mission logic and navigation behaviour before transferring the changes to the physical UAV.
+
+### Simulation Testing
+
+- Used ArduPilot SITL for software-in-the-loop testing.
+- Tested autonomous mission logic before hardware deployment.
+- Validated MAVLink communication and mission progression.
+- Tested vision and navigation integration.
+- Configured UDP communication ports according to the simulation setup.
+
+### Hardware Testing
+
+After simulation testing, the corresponding software changes were deployed and tested on the physical UAV.
+
+- Integrated the Cube Orange+ flight controller with the offboard laptop.
+- Established MAVLink communication with the hardware.
+- Integrated the SIYI A8 Mini camera feed with OpenCV.
+- Tested gimbal control using the SIYI Python SDK.
+- Tested vision, navigation, and mission-execution modules.
+- Verified the custom servo-operated payload release mechanism.
+- Conducted individual subsystem tests before integrated mission execution.
+
+The `Hardware_test/` directory contains multiple test scripts used to verify individual hardware components and subsystems before proceeding to the final autonomous mission.
+
+The repository contains the final integrated mission code rather than all raw experimental and intermediate testing scripts.
+
+### Competition Validation
+
+The final system was successfully tested in the competition environment, where the UAV completed the autonomous payload-delivery mission.
+
+This demonstrated the integration of computer vision, navigation, path planning, flight control, and payload-release mechanisms into a functional autonomous UAV system.
+
+---
+
+## 5. Repository Structure
 
 ```text
 Aerothon2026_Autonomous_UAV/
@@ -105,7 +285,8 @@ Aerothon2026_Autonomous_UAV/
 │   ├── advanced_vision_module.py
 │   ├── bous_dynamic_planner.py
 │   ├── lidar_navigator.py
-│   └── stn_quad.py
+│   ├── stn_quad.py
+│   └── [Model files - distributed separately]
 │
 ├── Hardware_test/
 │   ├── hardware_test.py
@@ -124,187 +305,127 @@ Aerothon2026_Autonomous_UAV/
 │   ├── TEST11.py
 │   └── TEST12.py
 │
+├── assets/
+│   ├── hardware/
+│   ├── simulation/
+│   └── competition/
+│
 ├── .gitignore
 └── README.md
 ```
 
-### Core Module Description
+### Core Python Files
 
 | File | Description |
 |---|---|
-| `connect.py` | Establishes UDP-based MAVLink communication and telemetry forwarding. |
-| `advanced_mission_executive.py` | Main mission controller responsible for coordinating autonomous mission stages. |
-| `advanced_vision_module.py` | Handles video streaming, YOLO inference, QR verification, banner detection, and visual alignment. |
-| `bous_dynamic_planner.py` | Generates geofence-aware Boustrophedon survey waypoints. |
-| `lidar_navigator.py` | Implements LiDAR-based corridor navigation, wall following, and obstacle response. |
-| `stn_quad.py` | Implements the QuadSTN network and perspective transformation utilities for QR processing. |
-| `Hardware_test/` | Contains individual scripts for subsystem testing and hardware verification. |
+| `connect.py` | UDP-based MAVLink communication bridge and telemetry forwarding. |
+| `advanced_mission_executive.py` | Main autonomous mission controller. |
+| `advanced_vision_module.py` | Camera streaming, YOLO inference, QR verification, banner detection, and visual alignment. |
+| `bous_dynamic_planner.py` | Geofence-aware Boustrophedon path planning. |
+| `lidar_navigator.py` | LiDAR-based corridor navigation and obstacle response. |
+| `stn_quad.py` | QuadSTN model and perspective transformation utilities. |
+| `Hardware_test/` | Individual hardware and subsystem testing scripts. |
 
 ---
 
-## Technologies Used
+## 6. Technology Stack
 
 | Category | Technologies |
 |---|---|
 | Programming Language | Python |
-| Flight Control | ArduPilot |
-| Communication Protocol | MAVLink |
-| UAV Simulation | Gazebo Sim, ArduPilot SITL |
+| Flight Controller | Cube Orange+ / ArduPilot |
+| Communication | MAVLink, UDP |
+| Ground Control | SIYI MK32 |
+| Camera | SIYI A8 Mini |
+| Simulation | ArduPilot SITL, Gazebo Sim |
 | Computer Vision | OpenCV |
+| Video Processing | FFmpeg, RTSP |
 | Object Detection | YOLO, Ultralytics |
 | Deep Learning | PyTorch |
-| QR Processing | Spatial Transformer Network (STN) |
+| GPU Inference | NVIDIA CUDA, TensorRT |
+| QR Processing | Spatial Transformer Network |
 | Navigation | LiDAR-based corridor navigation |
 | Path Planning | Boustrophedon coverage planning |
-| Video Streaming | FFmpeg, RTSP |
-| GPU Inference | NVIDIA CUDA, TensorRT |
+| Gimbal Control | SIYI Python SDK |
+| Payload Mechanism | Custom servo-operated pulley |
 
 ---
 
-## Development Environment
+## 7. Potential Real-World Applications
 
-The primary development and testing environment includes:
+Although SHYENA was developed and validated for SAE India AeroTHON 2026, its underlying autonomous delivery architecture has applications beyond competition environments.
 
-| Component | Configuration |
-|---|---|
-| Operating System | Ubuntu 22.04.5 LTS |
-| Python | 3.10.12 |
-| GPU | NVIDIA GeForce GTX 1650 (4 GB) |
-| PyTorch | 2.7.1+cu118 |
-| CUDA Runtime | 11.8 |
-| TensorRT | 10.16.1.11 |
-| Ultralytics | 8.4.51 |
-| OpenCV | 5.0.0.93 |
-| Gazebo Sim | 8.x |
-| Flight Stack | ArduPilot SITL |
+### Medical Supply Delivery
 
-Versions above describe the development environment and are not necessarily interchangeable with other systems. In particular, TensorRT engine compatibility depends on the GPU and software environment.
+Autonomous transportation of essential medical supplies such as:
+- First-aid kits.
+- Emergency medicines.
+- Medical samples.
+- Small emergency equipment.
 
----
+### Disaster Relief Operations
 
-## Installation and Setup
+In disaster-prone or infrastructure-damaged areas, autonomous UAVs could support the delivery of essential supplies where conventional transportation is difficult or delayed.
 
-### 1. Clone the Repository
+### Remote and Inaccessible Locations
 
-```bash
-git clone https://github.com/atharvrahane31/Aerothon2026_Autonomous_UAV.git
-cd Aerothon2026_Autonomous_UAV
-```
+The system's combination of autonomous navigation, visual target identification, and precision payload release could be adapted for delivery operations in locations with limited accessibility.
 
-### 2. Create a Python Virtual Environment
-
-```bash
-python3 -m venv venv
-source venv/bin/activate
-```
-
-### 3. Install Python Dependencies
-
-Install the required libraries according to your environment:
-
-```bash
-pip install pymavlink numpy opencv-python ultralytics torch
-```
-
-**Important:** GPU inference requires a compatible PyTorch CUDA installation. TensorRT and the required inference engine must also be configured separately. The above command is a basic starting point, not a complete reproduction of the original development environment.
-
-### 4. Configure Simulation
-
-The project uses ArduPilot SITL with Gazebo Sim for simulation and mission development.
-
-The simulation environment requires:
-- ArduPilot SITL
-- Gazebo Sim
-- ArduPilot Gazebo integration
-- Compatible vehicle and world configuration files
-
-An example Gazebo launch command used during development:
-
-```bash
-gz sim -v4 -r new_aero.sdf
-```
-
-An example ArduPilot SITL launch command:
-
-```bash
-sim_vehicle.py -v ArduCopter -f gazebo-iris \
---model JSON --map --console \
--A "--defaults /home/atharv/ardupilot_gazebo/config/gazebo-iris-gimbal.parm"
-```
-
-Replace local file paths and configuration files with the corresponding paths in your environment.
+**Potential direction:** Further development and validation would be required for real-world medical and disaster-response deployment, including payload, reliability, regulatory, and operational safety requirements.
 
 ---
 
-## Running the Mission
+## 8. Project Photographs and Demonstration
 
-The mission executive uses local Python modules from the `Mission` directory. Run it from that directory to ensure the local imports resolve correctly.
+Photographs from hardware testing, development, and the final competition can be added below.
 
-```bash
-cd Mission
-python3 advanced_mission_executive.py
-```
+### Hardware Development and Testing
 
-For hardware operation, `connect.py` provides the UDP communication and telemetry-forwarding component. Configure the relevant endpoints and start the communication bridge before launching the mission stack.
+![SHYENA hardware testing](assets/hardware/hardware_testing.jpg)
 
-**Safety:** Do not run autonomous flight commands on a real UAV without proper hardware checks, a controlled test environment, an emergency recovery procedure, and authorization.
+### Simulation and Development
 
----
+![SHYENA simulation](assets/simulation/simulation.jpg)
 
-## Model Files
+### Final Competition
 
-The project uses trained and optimized model files for computer vision:
+![SHYENA at SAE AeroTHON 2026](assets/competition/final_competition.jpg)
 
-- `qr_stn.pt` — PyTorch model for QR perspective correction and verification.
-- `vaishnavi_yolov26.engine` — TensorRT inference engine for object detection.
-
-These binary files are excluded from the normal Git repository because of their size and environment-specific compatibility requirements.
-
-To reproduce the vision pipeline, the corresponding model files must be obtained separately and placed in the `Mission/` directory.
+*Replace the example image paths with the actual photographs added to the repository.*
 
 ---
 
-## Current Development Status
+## 9. Team and Contribution
 
-The project has progressed through software architecture development, simulation integration, and subsystem implementation.
+**Team:** Aviate  
+**Competition:** SAE India AeroTHON 2026  
+**Category:** Micro UAV (<2 kg)
 
-| Component | Development Status |
-|---|---|
-| Mission Executive | Implemented |
-| MAVLink Communication | Implemented |
-| YOLO Vision Pipeline | Implemented |
-| QR Verification using STN | Implemented |
-| Visual Banner Alignment | Implemented |
-| LiDAR Corridor Navigation | Implemented |
-| Boustrophedon Path Planner | Implemented |
-| Gazebo and ArduPilot SITL Integration | Developed |
-| Complete Autonomous Mission | Under validation |
-| Hardware Integration and Testing | Subject to further validation |
+### Autonomous Mission Development
 
----
+My primary responsibility was leading the autonomous mission development.
 
-## Team
+My contributions included:
 
-**Team Aviate**  
-SAE India AeroTHON 2026
+- Designing and integrating the offboard autonomous mission architecture.
+- Developing the mission execution and MAVLink communication stack.
+- Integrating the camera feed with OpenCV using FFmpeg support.
+- Implementing YOLO-based object detection and QR identification.
+- Developing STN-based QR perspective correction and verification.
+- Implementing visual alignment and restricted-zone detection.
+- Developing LiDAR-based corridor navigation and obstacle response.
+- Implementing dynamic Boustrophedon path planning.
+- Integrating SIYI gimbal control through its Python SDK.
+- Integrating simulation and hardware connectivity into the final mission software.
+- Testing mission updates in ArduPilot SITL before deploying them on the physical UAV.
+- Integrating and validating the autonomous payload-delivery sequence.
 
-Developed as part of the Micro Category Unmanned Aerial Systems competition.
-
----
-
-## Future Improvements
-
-- Improve QR detection reliability under varying perspectives and lighting conditions.
-- Improve obstacle avoidance and corridor navigation robustness.
-- Validate the complete autonomous mission in simulation.
-- Perform integrated hardware testing and flight validation.
-- Improve mission monitoring, fault handling, and recovery mechanisms.
-- Optimize computer vision inference for real-time operation.
+The autonomous mission stack was developed as part of the collaborative work of Team Aviate.
 
 ---
 
-## Acknowledgements
+## 10. Acknowledgement
 
-Developed for **SAE India AeroTHON 2026** as part of Team Aviate.
+Developed as part of **Team Aviate** for SAE India AeroTHON 2026.
 
-This repository documents the software architecture, implementation, and development of the SHYENA autonomous UAV mission system.
+The project represents the integration of UAV systems, embedded flight control, computer vision, autonomous navigation, and offboard computing to achieve a successful autonomous payload-delivery mission.
